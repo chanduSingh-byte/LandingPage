@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>chandan</title>
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,600;9..144,700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<!-- Icons -->
+<link href="https://cdn.jsdelivr.net/npm/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+<!-- Bootstrap Grid -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+  :root {
+    --ink: #07090c;
+    --surface: rgba(18, 22, 31, 0.4);
+    --surface-solid: #12161f;
+    --surface-hover: rgba(255, 255, 255, 0.05);
+    --line: rgba(255, 255, 255, 0.08);
+    --brass: #e2b344;
+    --brass-glow: rgba(226, 179, 68, 0.15);
+    --text: #f0f0f2;
+    --muted: #8b93a6;
+    --display: 'Fraunces', serif;
+    --body: 'Inter', sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  
+  html, body {
+    background: var(--ink);
+    color: var(--text);
+    font-family: var(--body);
+    overflow-x: hidden;
+    scroll-behavior: auto !important; /* Managed by Lenis */
+  }
+
+  ::selection { background: var(--brass); color: #000; }
+  a { color: inherit; text-decoration: none; }
+
+  /* Background Aurora/Glows */
+  .aurora-bg {
+    position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+    background: var(--ink);
+  }
+  .orb {
+    position: absolute; border-radius: 50%; filter: blur(120px); opacity: 0.4;
+    animation: float 20s infinite ease-in-out alternate;
+  }
+  .orb-1 { width: 600px; height: 600px; background: rgba(226, 179, 68, 0.1); top: -10%; left: -10%; }
+  .orb-2 { width: 500px; height: 500px; background: rgba(91, 138, 240, 0.08); bottom: 10%; right: -5%; animation-delay: -5s; }
+  
+  @keyframes float {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(100px, 150px) scale(1.2); }
+  }
+
+  /* Noise Overlay */
+  .grain {
+    position: fixed; inset: 0; z-index: 50; pointer-events: none; opacity: 0.04; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* Typography */
+  .disp { font-family: var(--display); }
+  .mono { font-family: var(--mono); letter-spacing: 0.02em; }
+  .kicker { font-family: var(--mono); color: var(--brass); font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 1rem; display: block; }
+  
+  h1 { font-size: clamp(3rem, 8vw, 7.5rem); line-height: 0.95; font-weight: 500; letter-spacing: -0.02em; }
+  h2 { font-size: clamp(2.5rem, 5vw, 4.5rem); line-height: 1.1; font-weight: 500; letter-spacing: -0.01em; }
+  h1 em, h2 em { font-style: italic; color: var(--brass); font-weight: 400; }
+
+  /* Navigation */
+  .nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 40; padding: 24px 0;
+    transition: 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .nav.scrolled {
+    padding: 16px 0; background: rgba(7, 9, 12, 0.7);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-link { color: var(--muted); font-size: 14px; margin: 0 16px; transition: 0.3s; }
+  .nav-link:hover { color: var(--text); }
+
+  /* Buttons */
+  .btn-brass {
+    background: var(--brass); color: #000; padding: 16px 32px; border-radius: 4px;
+    font-family: var(--mono); font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: none; cursor: pointer;
+    transition: all 0.3s ease; font-weight: 500; position: relative; overflow: hidden; width: 100%;
+  }
+  .btn-brass:hover { background: #f3c252; transform: translateY(-3px); box-shadow: 0 10px 20px var(--brass-glow); }
+  
+  .btn-ghost {
+    border: 1px solid var(--line); color: var(--text); padding: 16px 32px; border-radius: 4px;
+    font-family: var(--mono); font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em;
+    display: inline-flex; align-items: center; gap: 8px; transition: 0.3s ease; backdrop-filter: blur(10px);
+  }
+  .btn-ghost:hover { border-color: var(--brass); color: var(--brass); }
+
+  /* Sections */
+  .section { padding: 180px 0; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; border-bottom: 1px solid var(--line); }
+  .section-sm { padding: 120px 0; }
+
+  /* Hero */
+  .hero { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; position: relative; padding-top: 100px; }
+  .hero .char { display: inline-block; transform: translateY(100%); opacity: 0; }
+
+  /* Marquee */
+  .marquee-strip {
+    border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+    background: var(--surface); padding: 24px 0; overflow: hidden; white-space: nowrap;
+    backdrop-filter: blur(10px);
+  }
+  .marquee-track { display: inline-flex; gap: 48px; }
+  .marquee-track span { font-family: var(--display); font-style: italic; font-size: 28px; color: var(--muted); display: flex; align-items: center; gap: 48px; }
+
+  /* Scroll Text Reveal */
+  .reveal-text span.word { opacity: 0.1; transition: opacity 0.1s; }
+
+  /* Work Cards */
+  .work-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 40px; margin-top: 80px; }
+  .work-card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
+    padding: 48px; position: relative; transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    backdrop-filter: blur(16px);
+  }
+  .work-card:hover { border-color: var(--brass); transform: translateY(-10px); background: var(--surface-hover); }
+  .work-card .icon-arrow {
+    position: absolute; top: 40px; right: 40px; width: 44px; height: 44px; border-radius: 50%;
+    border: 1px solid var(--line); display: flex; align-items: center; justify-content: center;
+    transition: 0.4s; font-size: 20px; color: var(--muted);
+  }
+  .work-card:hover .icon-arrow { background: var(--brass); color: #000; border-color: var(--brass); transform: rotate(45deg); }
+  .work-img-placeholder { width: 100%; height: 240px; background: var(--surface-solid); border-radius: 4px; margin-bottom: 32px; overflow: hidden; position: relative; }
+  .work-img-placeholder::after { content: ''; position: absolute; inset: 0; background: linear-gradient(45deg, transparent, rgba(255,255,255,0.03), transparent); }
+
+  /* Services / Accordion */
+  .service-row { border-top: 1px solid var(--line); padding: 40px 0; display: flex; justify-content: space-between; align-items: flex-start; cursor: pointer; transition: 0.3s; }
+  .service-row:hover { padding-left: 20px; padding-right: 20px; background: linear-gradient(90deg, transparent, var(--surface-hover), transparent); }
+  .service-row:last-child { border-bottom: 1px solid var(--line); }
+
+  /* Modern Contact Form */
+  .contact-wrapper {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+    padding: 80px; backdrop-filter: blur(20px); position: relative; overflow: hidden;
+  }
+  .form-group { position: relative; margin-bottom: 40px; }
+  .form-group input, .form-group textarea {
+    width: 100%; background: transparent; border: none; border-bottom: 1px solid var(--muted);
+    color: var(--text); padding: 12px 0; font-size: 18px; font-family: var(--body); outline: none; transition: 0.3s;
+  }
+  .form-group label {
+    position: absolute; left: 0; top: 12px; color: var(--muted); font-size: 18px;
+    transition: 0.3s cubic-bezier(0.16, 1, 0.3, 1); pointer-events: none; font-family: var(--display); font-style: italic;
+  }
+  .form-group input:focus, .form-group textarea:focus { border-bottom-color: var(--brass); }
+  .form-group input:focus ~ label, .form-group input:valid ~ label,
+  .form-group textarea:focus ~ label, .form-group textarea:valid ~ label {
+    top: -20px; font-size: 14px; color: var(--brass); font-family: var(--mono); font-style: normal;
+  }
+  
+  /* Loading Button State */
+  .btn-submit { font-size: 16px; padding: 20px; margin-top: 20px;}
+  .btn-submit .spinner { display: none; width: 20px; height: 20px; border: 2px solid #000; border-top-color: transparent; border-radius: 50%; animation: spin 0.8s linear infinite; }
+  .btn-submit.loading .text { display: none; }
+  .btn-submit.loading .spinner { display: block; }
+  .btn-submit.success { background: #4caf50; color: #fff; pointer-events: none; }
+  .btn-submit.error { background: #ff6b6b; color: #fff; pointer-events: none; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (max-width: 768px) {
+    .section { padding: 100px 0; min-height: auto; }
+    h1 { font-size: 3.5rem; }
+    h2 { font-size: 2.5rem; }
+    .work-grid { grid-template-columns: 1fr; }
+    .contact-wrapper { padding: 40px 20px; }
+    .btn-brass { width: max-content; }
+    .btn-submit { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="grain"></div>
+<div class="aurora-bg">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+</div>
+
+<!-- NAV -->
+<nav class="nav" id="nav">
+  <div class="container d-flex align-items-center justify-content-between">
+    <a href="#top" class="disp" style="font-size:24px; font-weight: 500;">Chandan<span style="color:var(--brass)">.</span></a>
+    <div class="d-none d-md-flex">
+      <a href="#about" class="nav-link">About</a>
+      <a href="#work" class="nav-link">Work</a>
+      <a href="#services" class="nav-link">Services</a>
+    </div>
+    <a href="#contact" class="btn-ghost d-none d-md-inline-flex" style="padding:10px 24px; font-size: 12px;">
+      <span style="width:6px; height:6px; border-radius:50%; background:var(--brass);"></span> Available Q4
+    </a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero container" id="top">
+  <span class="kicker gs-reveal"> Developer & Support </span>
+  <h1 class="disp gs-title mt-2">
+    <!-- Chandan Singh<br>From <em>Bihar-08.</em> -->
+    Chandan Singh
+  </h1>
+  <p class="gs-reveal mt-5" style="color:var(--muted); font-size: clamp(18px, 2vw, 22px); max-width: 600px; line-height: 1.6;">
+    Bridging the gap between conceptual design and production code. I build digital experiences for startups that refuse to compromise on details.
+  </p>
+  <div class="d-flex gap-4 mt-5 flex-wrap gs-reveal">
+    <a href="#work" class="btn-brass" style="width: max-content;">Explore Work <i class='bx bx-right-down-arrow-circle' style="font-size:18px;"></i></a>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-strip">
+  <div class="marquee-track" id="marquee">
+    <span>
+      Design Systems <i class='bx bxs-circle' style="font-size:8px; color:var(--brass)"></i>
+      Creative Coding <i class='bx bxs-circle' style="font-size:8px; color:var(--brass)"></i>
+      UI/UX Design <i class='bx bxs-circle' style="font-size:8px; color:var(--brass)"></i>
+      React Ecosystem <i class='bx bxs-circle' style="font-size:8px; color:var(--brass)"></i>
+      WebGL <i class='bx bxs-circle' style="font-size:8px; color:var(--brass)"></i>
+    </span>
+    <span aria-hidden="true">
+      Design Systems <i class='bx bxs-circle' style="font-size:8px; color:var(--brass)"></i>
+      Creative Coding <i class='bx bxs-circle' style="font-size:8px; color:var(--brass)"></i>
+      UI/UX Design <i class='bx bxs-circle' style="font-size:8px; color:var(--brass)"></i>
+      React Ecosystem <i class='bx bxs-circle' style="font-size:8px; color:var(--brass)"></i>
+      WebGL <i class='bx bxs-circle' style="font-size:8px; color:var(--brass)"></i>
+    </span>
+  </div>
+</div>
+
+<!-- STATEMENT (Scroll Trigger Text Reveal) -->
+<section class="section container" id="about">
+  <p class="kicker">01 — The Philosophy</p>
+  <h2 class="disp reveal-text mt-4" style="max-width: 1000px;">
+    Design shouldn't stop at Figma. A great interface requires a deep understanding of the browser's rendering engine, motion physics, and user psychology. I don't just hand off screens; I ship working software.
+  </h2>
+</section>
+
+<!-- WORK -->
+<section class="section container" id="work">
+  <div class="d-flex justify-content-between align-items-end flex-wrap gap-4">
+    <div>
+      <p class="kicker">02 — Selected Work</p>
+      <h2 class="disp">Featured <em>Projects</em></h2>
+    </div>
+    <a href="#" class="btn-ghost">View Archive</a>
+  </div>
+
+  <div class="work-grid">
+    <div class="work-card scroll-card">
+      <div class="icon-arrow"><i class='bx bx-up-arrow-alt'></i></div>
+      <img src="https://picsum.photos/id/222/200/300" class="work-img-placeholder alt="">
+      <span class="mono" style="color:var(--brass); font-size:12px;">FINTECH / 2025</span>
+      <h3 class="disp mt-3" style="font-size: 32px;">Northbank App</h3>
+      <p class="mt-3" style="color:var(--muted); line-height: 1.6;">
+        A complete reimagining of the core dashboard for a freelancer‑focused neobank, integrating complex data visualization with a minimalist aesthetic.
+      </p>
+    </div>
+    
+    <div class="work-card scroll-card" style="margin-top: 60px;">
+      <div class="icon-arrow"><i class='bx bx-up-arrow-alt'></i></div>
+      <img src="https://picsum.photos/id/239/200/300" class="work-img-placeholder alt="">
+      <span class="mono" style="color:var(--brass); font-size:12px;">INFRASTRUCTURE / 2024</span>
+      <h3 class="disp mt-3" style="font-size: 32px;">Kiln Dashboard</h3>
+      <p class="mt-3" style="color:var(--muted); line-height: 1.6;">
+        Data‑dense monitoring UI rebuilt for clarity under pressure. Designed entirely in code to ensure performance across thousands of live data nodes.
+      </p>
+    </div>
+
+    <div class="work-card scroll-card">
+      <div class="icon-arrow"><i class='bx bx-up-arrow-alt'></i></div>
+      <img src="https://picsum.photos/id/231/200/300" class="work-img-placeholder alt="">
+      <span class="mono" style="color:var(--brass); font-size:12px;">DESIGN SYSTEM / 2024</span>
+      <h3 class="disp mt-3" style="font-size: 32px;">Alloy UI</h3>
+      <p class="mt-3" style="color:var(--muted); line-height: 1.6;">
+        Built a token‑based design system spanning Figma and React, adopted across nine product teams globally.
+      </p>
+    </div>
+
+    <div class="work-card scroll-card" style="margin-top: 60px;">
+      <div class="icon-arrow"><i class='bx bx-up-arrow-alt'></i></div>
+      <img src="https://picsum.photos/id/666/200/300" class="work-img-placeholder alt="">
+      <span class="mono" style="color:var(--brass); font-size:12px;">CONSUMER SOCIAL / 2023</span>
+      <h3 class="disp mt-3" style="font-size: 32px;">Ferry App</h3>
+      <p class="mt-3" style="color:var(--muted); line-height: 1.6;">
+        Concept, brand identity, and an interactive React Native prototype for a journaling‑first social network.
+      </p>
+    </div>
+
+    <div class="work-card scroll-card" style="margin-top: 60px;">
+      <div class="icon-arrow"><i class='bx bx-up-arrow-alt'></i></div>
+      <img src="https://picsum.photos/id/876/200/300" class="work-img-placeholder alt="">
+      <span class="mono" style="color:var(--brass); font-size:12px;">CONSUMER SOCIAL / 2023</span>
+      <h3 class="disp mt-3" style="font-size: 32px;">Ferry App</h3>
+      <p class="mt-3" style="color:var(--muted); line-height: 1.6;">
+        Concept, brand identity, and an interactive React Native prototype for a journaling‑first social network.
+      </p>
+    </div>
+
+    <div class="work-card scroll-card" style="margin-top: 60px;">
+      <div class="icon-arrow"><i class='bx bx-up-arrow-alt'></i></div>
+      <!-- <div class="work-img-placeholder"></div> -->
+      <img src="https://picsum.photos/id/89/200/300" class="work-img-placeholder alt="">
+      <span class="mono" style="color:var(--brass); font-size:12px;">CONSUMER SOCIAL / 2023</span>
+      <h3 class="disp mt-3" style="font-size: 32px;">Ferry App</h3>
+      <p class="mt-3" style="color:var(--muted); line-height: 1.6;">
+        Concept, brand identity, and an interactive React Native prototype for a journaling‑first social network.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section class="section section-sm container" id="services">
+  <p class="kicker">03 — Capabilities</p>
+  <h2 class="disp mb-5">How I can <em>help</em></h2>
+  
+  <div class="mt-5">
+    <div class="service-row scroll-fade">
+      <h3 class="disp" style="font-size: 36px;">Product Design</h3>
+      <p style="color:var(--muted); max-width: 400px; text-align: right;">End-to-end UI/UX design, user research, wireframing, and high-fidelity prototyping.</p>
+    </div>
+    <div class="service-row scroll-fade">
+      <h3 class="disp" style="font-size: 36px;">Front-End Engineering</h3>
+      <p style="color:var(--muted); max-width: 400px; text-align: right;">Translating designs into pixel-perfect, performant React/Vue codebases with complex state management.</p>
+    </div>
+    <div class="service-row scroll-fade">
+      <h3 class="disp" style="font-size: 36px;">Creative Interaction</h3>
+      <p style="color:var(--muted); max-width: 400px; text-align: right;">Custom GSAP animations, WebGL integrations, and micro-interactions that elevate brand perception.</p>
+    </div>
+    <div class="service-row scroll-fade">
+      <h3 class="disp" style="font-size: 36px;">Design Systems</h3>
+      <p style="color:var(--muted); max-width: 400px; text-align: right;">Creating scalable design tokens and component libraries aligned perfectly between Figma and Code.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT FORM -->
+<section class="section container" id="contact">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="contact-wrapper text-center">
+        <p class="kicker">04 — Let's Talk</p>
+        <h2 class="disp mb-5">Start a <em>Project</em></h2>
+        
+        <form id="contactForm" class="text-start mt-5">
+          <div class="row">
+            <div class="col-md-6 form-group">
+              <input type="text" id="name" required>
+              <label for="name">What's your name?</label>
+            </div>
+            <div class="col-md-6 form-group">
+              <input type="email" id="email" required>
+              <label for="email"> email address</label>
+            </div>
+            <div class="col-md-6 form-group">
+              <input type="number" id="number" required>
+              <label for="number"> Phone No</label>
+            </div>
+            <div class="col-md-6 form-group">
+              <input type="text" id="city" required>
+              <label for="city">City Name</label>
+            </div>
+          </div>
+          <div class="form-group mt-4">
+            <textarea id="message" rows="3" required></textarea>
+            <label for="message">Tell me about what we are building...</label>
+          </div>
+          
+          <button type="submit" class="btn-brass btn-submit" id="submitBtn">
+            <span class="text">Send Inquiry <i class='bx bx-send ms-2'></i></span>
+            <div class="spinner"></div>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="container section-sm d-flex flex-wrap justify-content-between align-items-center gap-3 border-0" style="padding-bottom: 40px; min-height: auto;">
+  <p class="mono mb-0" style="color:var(--muted); font-size:13px;">© 2026 Arjun Mehta. Designed in code.</p>
+  <div class="d-flex gap-4">
+    <a href="#" class="nav-link m-0">Twitter</a>
+    <a href="#" class="nav-link m-0">LinkedIn</a>
+    <a href="#" class="nav-link m-0">GitHub</a>
+  </div>
+</footer>
+
+<!-- Scripts -->
+<script src="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+<script>
+  // 1. Smooth Scrolling Setup (Lenis)
+  const lenis = new Lenis({
+    duration: 1.2,
+    easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+    smooth: true,
+  });
+  function raf(time) {
+    lenis.raf(time);
+    requestAnimationFrame(raf);
+  }
+  requestAnimationFrame(raf);
+
+  // Sync GSAP ScrollTrigger with Lenis
+  gsap.registerPlugin(ScrollTrigger);
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add((time) => { lenis.raf(time * 1000); });
+  gsap.ticker.lagSmoothing(0);
+
+  // 2. Navigation Blur on Scroll
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 50);
+  });
+
+  // 3. Infinite Marquee Animation
+  gsap.to("#marquee", {
+    xPercent: -50,
+    ease: "none",
+    duration: 25,
+    repeat: -1
+  });
+
+  // 4. Hero Animation Sequence
+  const title = document.querySelector('.gs-title');
+  title.innerHTML = title.textContent.replace(/\S/g, "<span class='char'>$&</span>");
+  
+  const tl = gsap.timeline();
+  tl.fromTo('.gs-reveal:first-child', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 1, ease: "power3.out", delay: 0.2 })
+    .to('.char', { y: '0%', opacity: 1, stagger: 0.03, duration: 1, ease: "power4.out" }, "-=0.5")
+    .fromTo('.gs-reveal', { opacity: 0, y: 20 }, { opacity: 1, y: 0, stagger: 0.2, duration: 1, ease: "power3.out" }, "-=0.5");
+
+  // 5. ScrollTrigger: Statement Text Reveal
+  const revealText = document.querySelector('.reveal-text');
+  const words = revealText.innerText.split(' ');
+  revealText.innerHTML = '';
+  words.forEach(word => {
+    const span = document.createElement('span');
+    span.classList.add('word');
+    span.innerText = word + ' ';
+    revealText.appendChild(span);
+  });
+
+  gsap.to('.word', {
+    scrollTrigger: {
+      trigger: '#about',
+      start: "top 75%",
+      end: "bottom 60%",
+      scrub: 1
+    },
+    opacity: 1,
+    stagger: 0.1,
+    ease: "none"
+  });
+
+  // 6. ScrollTrigger: Work Cards Parallax & Fade
+  gsap.utils.toArray('.scroll-card').forEach((card, i) => {
+    gsap.fromTo(card, 
+      { opacity: 0, y: 100 },
+      { 
+        scrollTrigger: {
+          trigger: card,
+          start: "top 85%",
+          toggleActions: "play none none reverse"
+        },
+        opacity: 1, y: 0, duration: 1, ease: "power3.out"
+      }
+    );
+  });
+
+  // 7. ScrollTrigger: Services Row Reveal
+  gsap.utils.toArray('.scroll-fade').forEach(row => {
+    gsap.fromTo(row,
+      { opacity: 0, x: -30 },
+      {
+        scrollTrigger: { trigger: row, start: "top 90%" },
+        opacity: 1, x: 0, duration: 0.8, ease: "power2.out"
+      }
+    );
+  });
+
+  // 8. Form Submission API Logic (Google Apps Script)
+  document.getElementById('contactForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const btn = document.getElementById('submitBtn');
+    
+    // Form data extraction
+    const payload = {
+      name: document.getElementById('name').value,
+      email: document.getElementById('email').value,
+      message: document.getElementById('message').value,
+      number: document.getElementById('number').value,
+      city:document.getElementById('city').value
+
+    };
+    
+    // Set UI to loading state
+    btn.classList.add('loading');
+    
+    try {
+      // ---> IMPORTANT: PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL HERE <---
+      const scriptURL = 'https://script.google.com/macros/s/AKfycbzCZQ6LUfKRfdvdW6SScKNaSClvgPHMfyxfPGYmFdClHcdRqaGRTBPpF-jUHCE4390xXA/exec';
+
+      
+      
+      const response = await fetch(scriptURL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'text/plain;charset=utf-8', 
+        },
+        body: JSON.stringify(payload)
+      });
+
+      const result = await response.json();
+
+      if (result.success) {
+        btn.classList.remove('loading');
+        btn.classList.add('success');
+        btn.innerHTML = 'Message Sent <i class="bx bx-check-circle ms-2"></i>';
+        
+        document.getElementById('contactForm').reset();
+        
+        setTimeout(() => {
+          btn.classList.remove('success');
+          btn.innerHTML = '<span class="text">Send Inquiry <i class="bx bx-send ms-2"></i></span><div class="spinner"></div>';
+        }, 4000);
+      } else {
+        throw new Error(result.error || 'Server error');
+      }
+    } catch (error) {
+      console.error('Error sending data:', error);
+      
+      btn.classList.remove('loading');
+      btn.classList.add('error');
+      btn.innerHTML = '<span class="text">Failed. Try Again.</span>';
+      
+      setTimeout(() => {
+        btn.classList.remove('error');
+        btn.innerHTML = '<span class="text">Send Inquiry <i class="bx bx-send ms-2"></i></span><div class="spinner"></div>';
+      }, 3000);
+    }
+  });
+</script>
+
+</body>
+</html>
